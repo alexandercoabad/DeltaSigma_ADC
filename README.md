@@ -1,4 +1,4 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg)  ![](../../workflows/ci/badge.svg)
+![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/ci/badge.svg)
 
 # Delta-sigma ADC with CIC decimator on Sky130, built with open tools
 
@@ -28,7 +28,7 @@ Link to 3D viewer: https://gds-viewer.tinytapeout.com/?model=https://alexanderco
 | Tile is DRC clean (Magic and the official KLayout deck), no met5, flat LVS matches, 6 injected faults are detected | `make tile-check` (about 3 min); `layout/tile2x2/check/README.md` | `TILE CHECK: PASS`, 5577 devices, 2802 nets |
 | Tiny Tapeout precheck | GitHub Actions `gds` run #102; `reports/tt_precheck/results_run102.md` | 19 of 19 tests |
 | Extracted modulator closes the loop at three corners | `make tile-loop` (about 3 min) | bit density 0.50 / 0.688 / 0.25 at tt, ss, ff |
-| SNDR of the extracted modulator (single runs, several dB of run-to-run spread) | `make tile-sndr` (about 70 min); `layout/tile2x2/pex/results/top_sndr_pexp_tt_r1e10.json`, `top_sndr_pexp_tt_noleak_gear.json`, `SNDR_NOTES.md` | 56.4 dB (10 GOhm on the input), 59.5 dB (no resistor, Gear) |
+| SNDR of the extracted modulator (single runs, several dB of run-to-run spread) | `make tile-sndr` (about 70 min); `layout/tile2x2/pex/results/top_sndr_pexp_tt_r1e10.json`, `top_sndr_pexp_tt_noleak_gear.json`, `SNDR_NOTES.md` | half-size tile: 56.1 dB (10 GOhm on the input; `top_sndr_pexp_tt_r1e10.json`). Full-size tile: 56.4 dB, and 59.5 dB with no resistor (Gear), in `results_fullsize_tile/`; no-resistor run not repeated for half-size |
 | Wire resistance does not degrade the SNDR by more than about 1.6 dB | `layout/tile2x2/pex_rc/wr_stat/`, `layout/tile2x2/pex_rc/README.md` | mean +1.6 dB, 95 % interval -1.6 to +4.8 dB (8 paired tones) |
 | Mismatch (two sets of 8 whole-loop runs) | `layout/tile2x2/pex/MISMATCH_MC.md`, `run_mm_pdk_queue.sh`, `results/mmpdk_summary.json` | PDK model: 52.8 to 60.9 dB, mean 57.5; no-mismatch run 59.5 |
 | Supply-wire drop (fixed offsets) | `layout/tile2x2/pex/SUPPLY_DROP.md`, `run_ir.sh` | 59.37 dB |
