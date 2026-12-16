@@ -18,7 +18,7 @@ Reminder from the earlier work (layout/top_compact/pex/README.md): the loop SNDR
 Tile pexp, TT, no out-g resistor, same bench as the 10 GOhm runs.
 - default solver: stalls at 80.6 us (timestep too small).
 - `SOLVEROPT="trtol=3"`: 2931 of 4160 clocks, out stays 1.0-2.15 V, no drift, then stalls (partial data: results/noleak_trtol3_partial_out.txt).
-- `SOLVEROPT="method=gear"`: all 4160 clocks, SNDR 59.51 dB, density 0.4976 (full-size tile; results/results_fullsize_tile/top_sndr_pexp_tt_noleak_gear.json). Single run; the spread between runs is several dB.
+- `SOLVEROPT="method=gear"`: all 4160 clocks, SNDR 59.51 dB, density 0.4976 (full-size tile; results_fullsize_tile/top_sndr_pexp_tt_noleak_gear.json). Single run; the spread between runs is several dB.
 An older run with a 1e13 leak held g at 1.624-1.634 V up to its stall at 3.46 ms. Conclusion: the stall is numerical. Silicon leakage on the node is not modelled.
 
 ## Supply ripple on the tile (30 Nov)
