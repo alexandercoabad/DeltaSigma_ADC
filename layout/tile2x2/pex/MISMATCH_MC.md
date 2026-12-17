@@ -27,3 +27,13 @@ The mean is 2.0 dB below the single no-mismatch run, but the ideal loop alone va
 Running two ngspice jobs at once on this machine slowed each by about a factor of three; seed 101 ran next to another job and took 4 h 14 min, the others about 1 h each.
 
 **Limits.** 8 samples, one corner, local mismatch only (no global process variation, no systematic gradients, no resistor mismatch), not a measurement.
+
+
+## Half-size OTA tile, set A (16-17 Dec 2026)
+Same method (`mm_netlist.py`, 193 gate offsets, tt 27 C 3.3 V, 4096 points, 0.4 V at 1.75 kHz, no resistor, Gear), seeds 1-8, on `tile_pex_pruned.spice` of the half-size tile.
+
+| seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| SNDR (dB) | 55.55 | 57.06 | 55.56 | 57.45 | 52.90 | 57.19 | 58.75 | 56.91 |
+
+Mean 56.42 dB, SD 1.76 dB, SE 0.62 dB, range 52.9 to 58.8. The unmismatched half-size tile gives 56.06 dB (10 GOhm) and 56.13 dB (no resistor, Gear). The loop's run-to-run spread is several dB, so a difference of this size to the unmismatched runs is not resolved. The PDK per-device set (B) was not run for the half-size tile; the sections above are the full-size tile.

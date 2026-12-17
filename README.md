@@ -15,7 +15,7 @@ Entry to the SMACD 2027 Open-Source Design Challenge. Tiny Tapeout design `tt_um
 > Sections below the line are the SMACD README of the earlier floorplans (modulator-only and adc_top versions): their layout numbers (modulator 320.4 x 129.2 um, `adc_top` 532.9 x 172.8 um, SNDR 60.2 dB, 1599 fF) describe those floorplans, not the tile.
 
 ## Layout
-Link to 3D viewer: https://gds-viewer.tinytapeout.com/?model=https://alexandercoabad.github.io/DeltaSigma_ADC/tinytapeout.oas&pdk=sky130A
+Link to 3D viewer: https://gds-viewer.tinytapeout.com/?model=https://alexandercoabad.github.io/dsm_adc/tinytapeout.oas&pdk=sky130A
 
 ![Tile layout in the Tiny Tapeout 3D viewer](figures/tt_viewer_layout.png)
 
@@ -30,7 +30,7 @@ Link to 3D viewer: https://gds-viewer.tinytapeout.com/?model=https://alexanderco
 | Extracted modulator closes the loop at three corners | `make tile-loop` (about 3 min) | bit density 0.50 / 0.688 / 0.25 at tt, ss, ff |
 | SNDR of the extracted modulator (single runs, several dB of run-to-run spread) | `make tile-sndr` (about 70 min); `layout/tile2x2/pex/results/top_sndr_pexp_tt_r1e10.json`, `top_sndr_pexp_tt_noleak_gear.json`, `SNDR_NOTES.md` | half-size tile: 56.1 dB with 10 GOhm on the input (`top_sndr_pexp_tt_r1e10.json`) and 56.1 dB with no resistor, Gear (`top_sndr_pexp_tt_noleak_gear.json`). Full-size tile: 56.4 / 59.5 dB (`results_fullsize_tile/`) |
 | Wire resistance does not degrade the SNDR by more than about 1.6 dB | `layout/tile2x2/pex_rc/wr_stat/`, `layout/tile2x2/pex_rc/README.md` | mean +1.6 dB, 95 % interval -1.6 to +4.8 dB (8 paired tones) |
-| Mismatch (two sets of 8 whole-loop runs) | `layout/tile2x2/pex/MISMATCH_MC.md`, `run_mm_pdk_queue.sh`, `results/mmpdk_summary.json` | PDK model: 52.8 to 60.9 dB, mean 57.5; no-mismatch run 59.5 |
+| Mismatch (HALF-SIZE tile, assumed 20 mV um offsets, 8 whole-loop runs, seeds 1-8: 55.55, 57.06, 55.56, 57.45, 52.90, 57.19, 58.75, 56.91 dB; mean 56.4, SD 1.8, 52.9 to 58.8; no PDK-model set yet; below: the two FULL-SIZE sets of 8 runs) | `layout/tile2x2/pex/MISMATCH_MC.md`, `run_mm_pdk_queue.sh`, `results/mmpdk_summary.json` | PDK model: 52.8 to 60.9 dB, mean 57.5; no-mismatch run 59.5 |
 | Supply-wire drop (fixed offsets) | `layout/tile2x2/pex/SUPPLY_DROP.md`, `run_ir.sh` | 59.37 dB |
 | Integrator OTA noise (small signal) | `make ota-noise` (about 2 min); `layout/ota/noise/README.md` | 8.7 uV rms, 1 Hz to 4 kHz (half-size core) |
 | Decimator is bit exact against the Python model, and the hardened netlist matches the RTL on a tile bitstream | `make reproduce`; `make tile-gl` (needs the sky130_fd_sc_hd cells and `iverilog`, not in CI) | 0 mismatches, 4098 clocks |
