@@ -7,18 +7,18 @@
  "amp_V": 0.5663566275073103,
  "amp_dBFS": -3.0,
  "dc_V": 0.0,
- "density": 0.4978,
+ "density": 0.4976,
  "out_V": [
-  0.893,
-  2.244
+  0.875,
+  2.272
  ],
  "signal_dBFS": -3.07,
- "noise_in_band_dBFS": -65.62,
- "sndr_dB": 62.55,
- "largest_other_bin": 14,
- "largest_other_bin_Hz": 3500.0,
- "largest_other_dBFS": -66.91,
- "spur_below_signal_dB": 63.8,
- "max_bin_0_10kHz_Hz": 10000.0,
- "max_bin_0_10kHz_dBFS": -56.53
+ "noise_in_band_dBFS": -64.26,
+ "sndr_dB": 61.19,
+ "largest_other_bin": 16,
+ "largest_other_bin_Hz": 4000.0,
+ "largest_other_dBFS": -64.87,
+ "spur_below_signal_dB": 61.8,
+ "max_bin_0_10kHz_Hz": 7750.0,
+ "max_bin_0_10kHz_dBFS": -61.02
 }
