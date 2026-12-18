@@ -6,7 +6,7 @@ SC = {'f': 1e-15, 'p': 1e-12, 'a': 1e-18, 'n': 1e-9, '': 1}
 def val(s): m = re.match(r'([\d.eE+-]+)([a-z]?)$', s); return float(m.group(1)) * SC[m.group(2)]
 REN = {'VAPWR': 'vdda', 'VGND': 'gnd', 'ua[0]': 'vin', 'ua[1]': 'vrp', 'ua[2]': 'vrn', 'ua[3]': 'vcm', 'ua[4]': 'clk', 'ua[5]': 'out',
        'comp_compact_0.q': 'q', 'comp_compact_0.qb': 'qb', 'ota_core_0.g': 'g', 'cap_array_0.cs_t': 't', 'cap_array_0.cs_b': 'b'}
-LUMP = {'VAPWR', 'VGND', 'VSUBS', 'ota_core_0.hp.D30', 'vcm_replica_0.hp.D0'}
+LUMP = {'VAPWR', 'VGND', 'VSUBS', 'ota_core_0.hp.D30', 'ota_core_0.hp.D0', 'vcm_replica_0.hp.D0'}
 INTERNAL = {'q', 'qb', 'g'}                                  # no pad: the port is tied to the first terminal of the net by a 1 mohm resistor
 base = lambda n: re.sub(r'\.(t|n)\d+$', '', n)
 def node(n):
