@@ -1,0 +1,34 @@
+name: extra-tests
+# Remaining extracted-tile tests of the half-size OTA tile: sf/fs/110 C corners, 1 and 10 kOhm source impedance, no-junction-area controls,
+# and the wire-resistance paired statistic (rcs vs rcs0 at 8 tones, plus rcsn). One job per case, run in parallel, 40-90 min each.
+# Manual run only (Actions > extra-tests > Run workflow). Results come back as artifacts. Uses about 25 runner-hours: free on a public repository.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: 'cases (JSON list), default all'
+        default: '["sf", "fs", "t110", "rs1k", "rs10k", "pexn_tt", "pexn_ss", "pexn_ff", "rc_rcs_5", "rc_rcs0_5", "rc_rcs_6", "rc_rcs0_6", "rc_rcs_7", "rc_rcs0_7", "rc_rcs_8", "rc_rcs0_8", "rc_rcs_9", "rc_rcs0_9", "rc_rcs_10", "rc_rcs0_10", "rc_rcs_11", "rc_rcs0_11", "rc_rcs_13", "rc_rcs0_13", "rc_rcsn_7"]'
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(inputs.cases) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: find . -name '*.sh' -exec chmod +x {} +
+      - run: sudo apt-get update && sudo apt-get install -y ngspice python3-numpy python3-scipy tcl-dev tk-dev libx11-dev libcairo2-dev libgl1-mesa-dev libglu1-mesa-dev m4 klayout netgen-lvs
+      - run: bash tools/setup_open_pdks.sh $HOME/openeda
+      - run: make pdk
+      - run: bash layout/tile2x2/pex/extra_test.sh ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extra-${{ matrix.case }}
+          path: |
+            layout/tile2x2/pex/results/top_*
+            layout/tile2x2/pex_rc/results/*
+            layout/tile2x2/pex_rc/tile_rc*_pruned.spice
+          if-no-files-found: warn
