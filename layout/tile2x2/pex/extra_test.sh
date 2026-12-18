@@ -1,0 +1,73 @@
+#!/bin/bash
+# One extra half-size-tile test per call, for .github/workflows/extra-tests.yml (about 40-70 min each on a GitHub runner).
+# usage: bash layout/tile2x2/pex/extra_test.sh <case>      cases: sf fs t110 rs1k rs10k pexn_tt pexn_ss pexn_ff  rc_<rcs|rcs0|rcsn>_<bin>
+# Results land in layout/tile2x2/pex/results/ and layout/tile2x2/pex_rc/results/ (uploaded as an artifact by the workflow).
+set -u
+ROOT=$(cd "$(dirname "$0")/../../.." && pwd); PEX=$ROOT/layout/tile2x2/pex; RC=$ROOT/layout/tile2x2/pex_rc
+export SKY130PR=${SKY130PR:-$ROOT/pdk/skywater-pdk-libs-sky130_fd_pr} SIMTMP=${SIMTMP:-$ROOT/.simtmp} LEAK=1e10
+export PDK_ROOT=$HOME/openeda/pdk/share/pdk PATH=$HOME/openeda/magicinst/bin:$PATH
+export PEX
+mkdir -p $SIMTMP $PEX/results $RC/results; c=$1
+run_pex() {   # script kind corner temp tag ; default solver first, Gear if no result file
+  sc=$1; k=$2; co=$3; t=$4; tag=$5; f=$PEX/results/top_sndr_${k}_${co}${tag}.json
+  (cd $PEX; TAG=$tag python3 $sc $k $co $t 3.3 4096)
+  [ -f $f ] || (cd $PEX; TAG=${tag}_gear SOLVEROPT='method=gear' python3 $sc $k $co $t 3.3 4096)
+}
+case $c in
+  sf)   run_pex tb_top_sndr.py pexp sf 27 _r1e10 ;;
+  fs)   run_pex tb_top_sndr.py pexp fs 27 _r1e10 ;;
+  t110) run_pex tb_top_sndr.py pexp tt 110 _r1e10_110C ;;
+  rs1k|rs10k)
+    python3 - <<'P'
+import os
+s = open(os.environ['PEX'] + '/tb_top_sndr.py').read()
+s = s.replace("Bvin vin 0", "Bvin vin_s 0").replace("Bvrp vrp 0", "Bvrp vrp_s 0").replace("Bvrn vrn 0", "Bvrn vrn_s 0")
+r = 'Rsv vin_s vin {os.environ.get("RSRC","1m")}\\nRsp vrp_s vrp {os.environ.get("RSRC","1m")}\\nRsn vrn_s vrn {os.environ.get("RSRC","1m")}\\nXd vdda 0 clk vin'
+assert 'Xd vdda 0 clk vin' in s
+open(os.path.join(os.environ['PEX'], 'tb_top_sndr_RS.py'), 'w').write(s.replace('Xd vdda 0 clk vin', r))
+P
+    if [ $c = rs1k ]; then export RSRC=1k; else export RSRC=10k; fi
+    run_pex tb_top_sndr_RS.py pexp tt 27 _$c ;;
+  pexn_tt) run_pex tb_top_sndr.py pexn tt 27 _r1e10 ;;
+  pexn_ss) run_pex tb_top_sndr.py pexn ss 125 _r1e10 ;;
+  pexn_ff) run_pex tb_top_sndr.py pexn ff -40 _r1e10 ;;
+  rc_*)
+    IFS=_ read -r _ kd bin <<< "$c"
+    W=$RC/build; mkdir -p $W; cd $W
+    # 1. tile without decimator and level shifters (KLayout), 2. Magic extresist, 3. RC netlists
+    klayout -b -r $PEX/make_tile_mod.py -rd src=$ROOT/gds/tt_um_alexandercoabad_dsm_adc.gds -rd dst=$W/tile_mod.gds
+    cp $PEX/ca_pex.spice $RC/rc.tcl $RC/make_tile_rc.py .
+    magic -dnull -noconsole -T sky130A -rcfile $PDK_ROOT/sky130A/libs.tech/magic/sky130A.magicrc rc.tcl < /dev/null
+    # the half-size OTA's wide PMOS diffusion net is called ota_core_0.hp.D0 (D30 in the full-size layout): lump it like the supplies
+    sed -i "s/'ota_core_0.hp.D30', 'vcm_replica_0.hp.D0'}/'ota_core_0.hp.D30', 'ota_core_0.hp.D0', 'vcm_replica_0.hp.D0'}/" make_tile_rc.py
+    python3 make_tile_rc.py
+    python3 - <<'P'
+import re
+s = open('tile_rcs_pruned.spice').read()
+open('tile_rcsn_pruned.spice', 'w').write(re.sub(r' (ad|as|pd|ps)=[^ \n]+', '', s))      # no junction areas
+z = []
+for l in s.split('\n'):
+    t = l.split()
+    if l.startswith('R') and len(t) == 4: l = ' '.join(t[:3] + ['1m'])                    # resistors shorted
+    z.append(l)
+open('tile_rcs0_pruned.spice', 'w').write('\n'.join(z))
+P
+    cp tile_rcs_pruned.spice tile_rcsn_pruned.spice tile_rcs0_pruned.spice $RC/
+    cd $RC
+    python3 - <<'P'
+import os
+s = open('tb_top_sndr.py').read()
+s = s.replace('sys.path.insert(0, "/home/claude/cc/dsm_adc/common")', "sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'common'))")
+s = s.replace("sys.path.insert(0, '/home/claude/cc/dsm_adc/common')", 'pass')
+s = s.replace("'rcsn': 'tile_rcsn_pruned.spice'}", "'rcsn': 'tile_rcsn_pruned.spice', 'rcs0': 'tile_rcs0_pruned.spice'}")
+open('tb_top_sndr_ci.py', 'w').write(s)
+P
+    SOLVEROPT='method=gear' python3 - <<P
+import sys, os, json
+sys.argv = ['x']; import tb_top_sndr_ci as tb
+r, bits = tb.run('$kd', 'tt', 27, 3.3, 4096, fin_bin=$bin); r['fin_bin'] = $bin
+json.dump(r, open('results/wr_${kd}_bin${bin}.json', 'w')); open('results/bits_${kd}_bin${bin}.txt', 'w').write(''.join('1' if b else '0' for b in bits)); print(json.dumps(r))
+P
+    ;;
+  *) echo "unknown case $c"; exit 2 ;;
+esac
