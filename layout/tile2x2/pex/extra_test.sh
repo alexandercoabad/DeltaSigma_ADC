@@ -121,6 +121,6 @@ PY
     ls tile_flat.res.ext
     python3 -I $RC/pin_res.py tile_flat.res.ext | tee $RC/results/pinres_half_pins.txt
     sed 's/487e-6/243e-6/' $RC/supply_ir.py > $RC/supply_ir_half.py                                # OTA current of the half-size OTA (243 uA at TT)
-    python3 -I $RC/supply_ir_half.py | tee $RC/results/pinres_half_supply.txt ;;
+    python3 $RC/supply_ir_half.py | tee $RC/results/pinres_half_supply.txt ;;
   *) echo "unknown case $c"; exit 2 ;;
 esac

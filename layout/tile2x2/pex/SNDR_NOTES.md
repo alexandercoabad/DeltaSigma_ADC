@@ -44,3 +44,17 @@ See layout/tile2x2/pex_rc/wr_stat/README.md: 8 paired tones, mean rcs - rcs0 = +
 
 ## Source impedance and sf/fs/110 C on the tile (zc_final, 1-2 Dec)
 See CORNERS_SOURCE_Z.md: sf 50.08, fs 51.73, tt 110 C 47.77 dB (lowest of all tile runs; matched pexn control 46.53 dB with Gear, 2 Dec); 1 and 10 kOhm in series with vin/vrp/vrn 55.73 and 61.09 dB (Gear; matched Gear baseline at ideal sources 59.00 dB, 2 Dec). Single runs.
+
+## Half-size tile, third extra-tests batch (20 Dec 2026, GitHub Actions, single runs)
+| case | pexp (junction areas) | pexn (no areas) |
+|---|---|---|
+| ss 125 C 3.0 V, bin 5 | 48.39 dB | 44.33 dB |
+| bin 7 (1.75 kHz) | 51.15 | 43.77 |
+| bin 8 | 51.67 | 45.40 |
+| bin 10 | 61.93 | 58.27 (Gear) |
+| bin 13 | 62.87 | 60.16 |
+| mean | 55.2 (SD 6.7) | 50.4 (SD 8.1) |
+Paired difference (areas minus none): +4.06, +7.38, +6.27, +3.66, +2.71 dB, mean +4.8, SE 0.9. SS is tone dependent (12 dB across tones); the area assignment lifts every tone.
+tt 110 C without junction areas: 46.56 dB (`top_sndr_pexn_tt_r1e10_110C_gear.json`), against 48.02 dB with areas. 3.0 V at reltol 1e-4 (case `vdd30g`, Gear) failed again ('ngspice stopped early at 1.2 ms of 4.1 ms'); the 3.0 V figure remains 60.50 dB at reltol 1e-3.
+Gate-level (`gl/result.txt`, case `tile_gl`): 4098 cycles, 0 mismatches against RTL, 32 codes identical to the Python CIC2 model, 54.8 dB.
+Pin resistance (`pex_rc/results/pinres_half_pins.txt`): ua[2] 118-219 ohm, ua[3] 18-1062, ua[4] 335-825, ua[5] 63-696 (25 terminals; full-size 45 terminals, 67-687), ua[0,1,6,7] single terminal, not output. The supply-stripe step crashed (klayout module not found under `python3 -I`); fixed in `extra_test.sh`.

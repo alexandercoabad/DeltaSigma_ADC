@@ -18,3 +18,5 @@ ua[0], ua[1] (one transmission-gate terminal each) and ua[6], ua[7] are not outp
 | clkgen | 81 | 78 | 51 uA (average; its supply current is pulsed) | 4 + 4 mV |
 | comp_compact | 85 | 86 | 6 uA | 0.5 + 0.5 mV |
 **No SNDR run includes this**: `make_tile_rc.py` lumps the supplies. It also means the 2.5 mV input offset of the 200-clock paired run (README of this directory) cannot come from supply drop in that netlist; it is a signal-path effect. DC only; the clock generator's pulsed currents are not covered.
+
+**Half-size layout, 20 Dec 2026 (`results/pinres_half_pins.txt`, case `pinres`):** pin to terminals ua[2] 118-219 ohm, ua[3] 18-1062, ua[4] 335-825, ua[5] 63-696 (25 terminals), the same as above within the extraction. The supply-stripe table above is still the full-size 487 uA one: its half-size run failed on a missing module and is not yet repeated.
