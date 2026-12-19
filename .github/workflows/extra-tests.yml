@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       cases:
-        description: 'cases (JSON list). Default = the second batch. Third batch = default (ir_half leak_1e12 leak_1e14 dt25 dt100). Second batch (queued): pexn_tt tone_<bin> start_<n> vdd30 vdd36 tm40 t85 amp_2 amp_6 mmpdk_<101..108>. First batch (already run): sf fs t110 rs1k rs10k pexn_ss pexn_ff rc_<rcs|rcs0|rcsn>_<bin>'
-        default: '["ir_half", "leak_1e12", "leak_1e14", "dt25", "dt100"]'
+        description: 'cases (JSON list). Default = the second batch. First batch (already run): sf fs t110 rs1k rs10k pexn_ss pexn_ff rc_<rcs|rcs0|rcsn>_<bin>'
+        default: '["mmpdkl_102", "mmpdkl_107", "vdd30l"]'
 jobs:
   run:
     runs-on: ubuntu-24.04
@@ -30,6 +30,7 @@ jobs:
           name: extra-${{ matrix.case }}
           path: |
             layout/tile2x2/pex/results/top_*
+            layout/tile2x2/pex/results/log_*
             layout/tile2x2/pex_rc/results/*
             layout/tile2x2/pex_rc/tile_rc*_pruned.spice
           if-no-files-found: warn
