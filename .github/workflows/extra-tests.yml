@@ -8,7 +8,7 @@ on:
     inputs:
       cases:
         description: 'cases (JSON list). Default = the second batch. First batch (already run): sf fs t110 rs1k rs10k pexn_ss pexn_ff rc_<rcs|rcs0|rcsn>_<bin>'
-        default: '["pre_real_gear", "pre_real_gear_t3", "pre_real_gear_rt3"]'
+        default: '["noload"]'
 jobs:
   run:
     runs-on: ubuntu-24.04
