@@ -1,7 +1,7 @@
 #!/bin/bash
 # One extra half-size-tile test per call, for .github/workflows/extra-tests.yml (about 40-70 min each on a GitHub runner).
 # usage: bash layout/tile2x2/pex/extra_test.sh <case>      cases: sf fs t110 rs1k rs10k pexn_tt pexn_ss pexn_ff  rc_<rcs|rcs0|rcsn>_<bin>
-#        tone_<bin> start_<n> vdd30 vdd36 tm40 t85 amp_2 amp_6 mmpdk_<101..108>
+#        tone_<bin> start_<n> vdd30 vdd36 tm40 t85 amp_2 amp_6 mmpdk_<101..108> ir_half leak_1e12 leak_1e14 dt25 dt100
 # Results land in layout/tile2x2/pex/results/ and layout/tile2x2/pex_rc/results/ (uploaded as an artifact by the workflow).
 set -u
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd); PEX=$ROOT/layout/tile2x2/pex; RC=$ROOT/layout/tile2x2/pex_rc
@@ -79,6 +79,11 @@ P
   tm40)    run_pex tb_top_sndr.py pexp tt -40 _r1e10_tm40 ;;
   t85)     run_pex tb_top_sndr.py pexp tt 85 _r1e10_t85 ;;
   amp_*)   AMP=0.${c#amp_} run_pex tb_top_sndr.py pexp tt 27 _r1e10_amp${c#amp_} ;;           # amp_2 = 0.2 V, amp_6 = 0.6 V (-12 / -2.5 dBFS)
+  ir_half) DROP_P=0.033 RISE_G=0.013 run_pex tb_top_sndr_IR.py pexp tt 27 _ir_half_r1e10 ;;   # supply drop scaled to the half-size OTA current (243 uA instead of 487 uA: 33 mV / 13 mV)
+  leak_1e12) LEAK=1e12 GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _leak1e12 ;;              # sensitivity to the 10 GOhm integrator-input resistor
+  leak_1e14) LEAK=1e14 GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _leak1e14 ;;
+  dt25)    TSTEP_DIV=25 GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _r1e10 ;;                # time-step sensitivity, coarser (T/25)
+  dt100)   TSTEP_DIV=100 GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _r1e10 ;;               # finer (T/100); stalled on the full-size tile, may stall again
   mmpdk_*)                                                                                     # PDK per-device mismatch, seeds 101..108, no resistor, Gear
     seed=${c#mmpdk_}; unset LEAK; export MM_PR=$ROOT/.mmpr; ORIG=$SKY130PR
     [ -d $MM_PR ] || (cd $ROOT/analog && SKY130PR=$ORIG MM_PR=$MM_PR python3 mismatch.py)
