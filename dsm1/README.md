@@ -186,6 +186,7 @@ python3 run_sndr.py tt 27 3.3 4096 ../results/mine_real.json M=5 real_clk=1 real
 | Configuration (TT, 27 C, 3.3 V, N = 4096, M = 5) | SNDR | ENOB | SFDR | Data |
 |---|---|---|---|---|
 | Real comparator + clock generator, all TGs x0.5 | 56.9 dB | 9.17 | 61.0 dB | `results/sndr_N4096_realclk_realcomp_allTGx0p5.json` |
+| Same, half-size OTA of the tile (Gear solver; the default solver aborts at cycle 1661) | 57.8 dB (57.2 with reltol 1e-3, 56.9 with trtol 3), SFDR 62.4 / 64.3 / 61.4 dB | `results/half_pre_real_gear*.json` |
 | Real comparator + clock generator, v2 switch sizes | **no result**: ngspice aborted at cycle 988 of 4354 (`reltol=1e-4`) | | | none |
 
 The v2-switch run with the real blocks was not completed: ngspice ended at cycle 988 and `run_dsm.py` refused to analyse it. Cause not investigated (ngspice's message was not kept); the earlier 40-cycle aborts at tighter tolerances (`reltol=1e-5`) had the same signature. Treat convergence of the real-block runs as fragile.

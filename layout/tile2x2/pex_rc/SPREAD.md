@@ -1,4 +1,6 @@
 # Single-run spread of the tile SNDR (TT, 27 C, 3.3 V, 4096 samples, 0.4 V, 10 GOhm out-g path)
+
+> **Full-size tile numbers.** This file describes the earlier full-size-OTA tile (Dec 2026). The half-size tile figures are in the top-level README and ; numbers below were not regenerated.
 Same netlist (`tile_pex_pruned.spice`, wiring C, junction areas) at other coherent input bins (`run_spread.sh`):
 | input | SNDR |
 |---|---|

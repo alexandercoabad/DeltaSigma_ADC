@@ -1,4 +1,6 @@
 # Source impedance and extra corners on the tile (1-2 Dec 2026)
+
+> **Full-size tile numbers.** This file describes the earlier full-size-OTA tile (Dec 2026). The half-size tile figures are in the top-level README and ; numbers below were not regenerated.
 Netlist `tile_pex_pruned.spice` (wiring C, junction areas), 4096 samples, 0.4 V at 1.75 kHz, 16-bin band, 10 GOhm out-g path. Baseline: tt 27 C 3.3 V, ideal source, 56.39 dB.
 `RSRC` in `tb_top_sndr_RSRC.py` puts a series resistor between each of the three sources (vin, vrp, vrn) and the tile pins.
 

@@ -1,4 +1,6 @@
 # Tile modulator parasitic extraction and bias check (28 Nov 2026)
+
+> **Full-size tile numbers.** This file describes the earlier full-size-OTA tile (Dec 2026). The half-size tile figures are in the top-level README and ; numbers below were not regenerated.
 1. `tile_mod.gds` = `../tile.gds` with the instances `tt_um_cic2_decimator` and both `levelshift` removed (klayout: `t.erase(inst)`), so only the modulator and its routing in the tile remain.
 2. `pex.tcl` (Magic, flat, C + coupling, no R) -> `tile_pex.spice`; `ca.tcl` extracts `cap_array` alone -> `ca_pex.spice` (plate-overlap capacitance already inside the MIM devices).
 3. `make_tile_pex.py`: node renames (VAPWR->vdda, VGND->gnd, ua[0..5]->vin,vrp,vrn,vcm,clk,out; q, qb, g, t, b from the Magic `use` positions of the six TGs), removes 297 fF plate overlap, lumps 417 couplings < 1 fF -> `tile_pex_pruned.spice` (subckt `dsm_top_pex`, 269 devices, 1843 fF total C, no wire R).

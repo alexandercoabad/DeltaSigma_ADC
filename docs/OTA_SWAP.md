@@ -1,5 +1,7 @@
 # Integrator opamp alternatives to the self-biased inverter (pre-layout, schematic level)
 
+> Comparison basis: the full-size inverter OTA (OTA_SCALE=1). The tile of this repository uses the half-size inverter OTA; the Miller and folded-cascode alternatives are not laid out.
+
 Three integrator OTAs can be selected in the pre-layout modulator netlist with the environment variable `OTA` (`dsm1/sim/dsm1.py`):
 `inverter` (default, the existing self-biased inverter), `miller` (`common/ota_miller.py`) and `thesis` (`common/ota_thesis.py`).
 Example: `OTA=miller python3 dsm1/sim/run_sndr.py tt 27 3.3 4096 out.json M=7`. Open-loop corners: `python3 analog/ota_ac.py miller|thesis`.
