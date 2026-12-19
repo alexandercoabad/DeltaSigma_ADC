@@ -8,7 +8,7 @@ on:
     inputs:
       cases:
         description: 'cases (JSON list). Default = the second batch. First batch (already run): sf fs t110 rs1k rs10k pexn_ss pexn_ff rc_<rcs|rcs0|rcsn>_<bin>'
-        default: '["mmpdkl_102", "mmpdkl_107", "vdd30l"]'
+        default: '["gateload", "pre_ideal", "pre_real"]'
 jobs:
   run:
     runs-on: ubuntu-24.04
@@ -31,6 +31,8 @@ jobs:
           path: |
             layout/tile2x2/pex/results/top_*
             layout/tile2x2/pex/results/log_*
+            layout/tile2x2/pex/results/gateload_compare.txt
+            dsm1/results/half_*
             layout/tile2x2/pex_rc/results/*
             layout/tile2x2/pex_rc/tile_rc*_pruned.spice
           if-no-files-found: warn
