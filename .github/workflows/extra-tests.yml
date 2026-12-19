@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       cases:
-        description: 'cases (JSON list). Default = the second batch. First batch (already run): sf fs t110 rs1k rs10k pexn_ss pexn_ff rc_<rcs|rcs0|rcsn>_<bin>'
-        default: '["pexn_tt", "tone_5", "tone_6", "tone_8", "tone_9", "tone_10", "tone_11", "tone_13", "start_97", "start_131", "start_173", "start_211", "vdd30", "vdd36", "tm40", "t85", "amp_2", "amp_6", "mmpdk_101", "mmpdk_102", "mmpdk_103", "mmpdk_104", "mmpdk_105", "mmpdk_106", "mmpdk_107", "mmpdk_108"]'
+        description: 'cases (JSON list). Default = the second batch. Third batch = default (ir_half leak_1e12 leak_1e14 dt25 dt100). Second batch (queued): pexn_tt tone_<bin> start_<n> vdd30 vdd36 tm40 t85 amp_2 amp_6 mmpdk_<101..108>. First batch (already run): sf fs t110 rs1k rs10k pexn_ss pexn_ff rc_<rcs|rcs0|rcsn>_<bin>'
+        default: '["ir_half", "leak_1e12", "leak_1e14", "dt25", "dt100"]'
 jobs:
   run:
     runs-on: ubuntu-24.04
