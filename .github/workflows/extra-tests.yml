@@ -10,7 +10,7 @@ on:
     inputs:
       cases:
         description: 'cases (JSON list). Default = the third batch. Earlier batches (already run): sf fs t110 rs1k rs10k pexn_ss pexn_ff rc_<rcs|rcs0|rcsn>_<bin> pexn_tt tone_<bin> start_<n> vdd30 vdd30l vdd36 tm40 t85 amp_2 amp_6 noload gateload mmpdk_<seed> mmpdkl_<seed> pre_*'
-        default: '["pinres","vdd30g"]'
+        default: '["vdd30g"]'
 jobs:
   run:
     runs-on: ubuntu-24.04
