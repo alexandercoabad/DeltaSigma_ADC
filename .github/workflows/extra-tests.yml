@@ -1,13 +1,14 @@
 name: extra-tests
 # Remaining extracted-tile tests of the half-size OTA tile: sf/fs/110 C corners, 1 and 10 kOhm source impedance, no-junction-area controls,
 # and the wire-resistance paired statistic (rcs vs rcs0 at 8 tones, plus rcsn). One job per case, run in parallel, 40-90 min each.
+# Second batch: TT control without junction areas (Gear only, fresh filename), 7 more tones, 4 start-up phases, supply 3.0/3.6 V, -40/85 C, 0.2/0.6 V amplitude, PDK-model mismatch seeds 101-108.
 # Manual run only (Actions > extra-tests > Run workflow). Results come back as artifacts. Uses about 25 runner-hours: free on a public repository.
 on:
   workflow_dispatch:
     inputs:
       cases:
-        description: 'cases (JSON list), default all'
-        default: '["sf", "fs", "t110", "rs1k", "rs10k", "pexn_tt", "pexn_ss", "pexn_ff", "rc_rcs_5", "rc_rcs0_5", "rc_rcs_6", "rc_rcs0_6", "rc_rcs_7", "rc_rcs0_7", "rc_rcs_8", "rc_rcs0_8", "rc_rcs_9", "rc_rcs0_9", "rc_rcs_10", "rc_rcs0_10", "rc_rcs_11", "rc_rcs0_11", "rc_rcs_13", "rc_rcs0_13", "rc_rcsn_7"]'
+        description: 'cases (JSON list). Default = the second batch. First batch (already run): sf fs t110 rs1k rs10k pexn_ss pexn_ff rc_<rcs|rcs0|rcsn>_<bin>'
+        default: '["pexn_tt", "tone_5", "tone_6", "tone_8", "tone_9", "tone_10", "tone_11", "tone_13", "start_97", "start_131", "start_173", "start_211", "vdd30", "vdd36", "tm40", "t85", "amp_2", "amp_6", "mmpdk_101", "mmpdk_102", "mmpdk_103", "mmpdk_104", "mmpdk_105", "mmpdk_106", "mmpdk_107", "mmpdk_108"]'
 jobs:
   run:
     runs-on: ubuntu-24.04
