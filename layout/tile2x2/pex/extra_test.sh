@@ -81,6 +81,17 @@ P
   tm40)    run_pex tb_top_sndr.py pexp tt -40 _r1e10_tm40 ;;
   t85)     run_pex tb_top_sndr.py pexp tt 85 _r1e10_t85 ;;
   amp_*)   AMP=0.${c#amp_} run_pex tb_top_sndr.py pexp tt 27 _r1e10_amp${c#amp_} ;;           # amp_2 = 0.2 V, amp_6 = 0.6 V (-12 / -2.5 dBFS)
+  gateload)                                                                                    # level shifters on q and clk (5 fF / 30 fF), no resistor, Gear: bits vs the unloaded no-resistor run
+    unset LEAK; (cd $PEX && python3 make_gate_loads.py)
+    NETLIST=$PEX/gate_loads/tile_pex_with_shifters_half.spice GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _loads
+    python3 - <<PY
+a=open("$PEX/results/top_bits_pexp_tt_noleak_gear.txt").read().strip(); b=open("$PEX/results/top_bits_pexp_tt_loads_gear.txt").read().strip()
+n=min(len(a),len(b)); d=sum(x!=y for x,y in zip(a,b))
+open("$PEX/results/gateload_compare.txt","w").write(f"bits compared {n}, differing {d}, lengths {len(a)} {len(b)}\n"); print(open("$PEX/results/gateload_compare.txt").read())
+PY
+    ;;
+  pre_ideal) (cd $ROOT/dsm1/sim && python3 run_sndr.py tt 27 3.3 4096 ../results/half_ideal_allTGx0p5.json M=5 tg_scale=0.5) ;;     # pre-layout, modulator alone, half-size OTA (common/amp_core.py default), ideal clock and comparator
+  pre_real)  (cd $ROOT/dsm1/sim && python3 run_sndr.py tt 27 3.3 4096 ../results/half_realclk_realcomp_allTGx0p5.json M=5 real_clk=1 real_comp=1 pts_per_cycle=200 reltol=1e-4 vntol=1e-7 tg_scale=0.5) ;;   # about 35 min
   mmpdk_*|mmpdkl_*)                                                                                     # PDK per-device mismatch, seeds 101..108, no resistor, Gear
     seed=${c#mmpdk*_}; unset LEAK; RT=''; case $c in mmpdkl_*) export RELTOL=1e-3; RT=_rt3;; esac; export MM_PR=$ROOT/.mmpr; ORIG=$SKY130PR
     [ -d $MM_PR ] || (cd $ROOT/analog && SKY130PR=$ORIG MM_PR=$MM_PR python3 mismatch.py)
