@@ -18,7 +18,7 @@ def run(kind='pexp', corner='tt', temp=27, vdd=3.3, N=4096, A=float(os.environ.g
     inc = os.environ.get('NETLIST') or os.path.join(HERE, {'pexp': 'tile_pex_pruned.spice', 'pexn': 'tile_pexn_pruned.spice'}[kind])   # pexn = the same netlist without ad/as/pd/ps
     b = f".include {inc}\nVdda vdda 0 {vdd}\nVclk clk 0 PULSE(0 {vdd} 0 {T/400:.3g} {T/400:.3g} {T/2 - T/400:.6g} {T:.6g})\n"
     b += f"Bvin vin 0 V = v(vcm) + {A}*sin(2*3.14159265358979*{fin:.9g}*time)\nBvrp vrp 0 V = v(vcm) + {vref}\nBvrn vrn 0 V = v(vcm) - {vref}\n" + (f"Rleak out g {os.environ['LEAK']}\n" if os.environ.get('LEAK') else "")
-    b += f"Xd vdda 0 clk vin vrp vrn vcm q qb g out dsm_top_pex\n.options reltol=1e-4 vntol=1e-7 {os.environ.get('SOLVEROPT', '')}\n.control\nsave v(q) v(out)\ntran {T/DIV:.6g} {ncyc*T:.6g} 0 {T/DIV:.6g}\nwrdata OUT v(q) v(out)\n.endc\n"
+    b += f"Xd vdda 0 clk vin vrp vrn vcm q qb g out dsm_top_pex\n.options reltol={os.environ.get('RELTOL', '1e-4')} vntol=1e-7 {os.environ.get('SOLVEROPT', '')}\n.control\nsave v(q) v(out)\ntran {T/DIV:.6g} {ncyc*T:.6g} 0 {T/DIV:.6g}\nwrdata OUT v(q) v(out)\n.endc\n"
     a, so = simlib.run(b, corner, temp, tag='sndr', timeout=20000); check_complete(a, so, ncyc, T); t = a[:, 0]; q = a[:, 1]
     bits = [float(np.interp((c + 0.4)*T, t, q)) > vdd/2 for c in range(start, ncyc)]
     s, band = sndr(bits, f, fin_bin)

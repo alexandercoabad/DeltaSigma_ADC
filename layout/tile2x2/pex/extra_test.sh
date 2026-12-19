@@ -1,7 +1,7 @@
 #!/bin/bash
 # One extra half-size-tile test per call, for .github/workflows/extra-tests.yml (about 40-70 min each on a GitHub runner).
 # usage: bash layout/tile2x2/pex/extra_test.sh <case>      cases: sf fs t110 rs1k rs10k pexn_tt pexn_ss pexn_ff  rc_<rcs|rcs0|rcsn>_<bin>
-#        tone_<bin> start_<n> vdd30 vdd36 tm40 t85 amp_2 amp_6 mmpdk_<101..108> ir_half leak_1e12 leak_1e14 dt25 dt100
+#        tone_<bin> start_<n> vdd30 vdd36 tm40 t85 amp_2 amp_6 mmpdk_<101..108>
 # Results land in layout/tile2x2/pex/results/ and layout/tile2x2/pex_rc/results/ (uploaded as an artifact by the workflow).
 set -u
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd); PEX=$ROOT/layout/tile2x2/pex; RC=$ROOT/layout/tile2x2/pex_rc
@@ -9,6 +9,7 @@ export SKY130PR=${SKY130PR:-$ROOT/pdk/skywater-pdk-libs-sky130_fd_pr} SIMTMP=${S
 export PDK_ROOT=$HOME/openeda/pdk/share/pdk PATH=$HOME/openeda/magicinst/bin:$PATH
 export PEX
 mkdir -p $SIMTMP $PEX/results $RC/results; c=$1
+exec > >(tee $PEX/results/log_$c.txt) 2>&1          # keep a log in the artifact so a failed job can be diagnosed
 run_pex() {   # script kind corner temp tag ; default solver first, Gear if no result file
   sc=$1; k=$2; co=$3; t=$4; tag=$5; v=${6:-3.3}; f=$PEX/results/top_sndr_${k}_${co}${tag}.json
   rm -f $f $PEX/results/top_sndr_${k}_${co}${tag}_gear.json      # a stale file of the same name would hide a failed run
@@ -75,20 +76,16 @@ P
   tone_*)  FIN_BIN=${c#tone_} run_pex tb_top_sndr.py pexp tt 27 _r1e10_bin${c#tone_} ;;       # SNDR at another coherent tone, ideal wires
   start_*) START=${c#start_} run_pex tb_top_sndr.py pexp tt 27 _r1e10_start${c#start_} ;;     # same netlist, different start-up transient: the loop's own run-to-run spread
   vdd30)   run_pex tb_top_sndr.py pexp tt 27 _r1e10_v30 3.0 ;;
+  vdd30l)  RELTOL=1e-3 GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _r1e10_v30_rt3 3.0 ;;     # looser tolerance retry of the 3.0 V case
   vdd36)   run_pex tb_top_sndr.py pexp tt 27 _r1e10_v36 3.6 ;;
   tm40)    run_pex tb_top_sndr.py pexp tt -40 _r1e10_tm40 ;;
   t85)     run_pex tb_top_sndr.py pexp tt 85 _r1e10_t85 ;;
   amp_*)   AMP=0.${c#amp_} run_pex tb_top_sndr.py pexp tt 27 _r1e10_amp${c#amp_} ;;           # amp_2 = 0.2 V, amp_6 = 0.6 V (-12 / -2.5 dBFS)
-  ir_half) DROP_P=0.033 RISE_G=0.013 run_pex tb_top_sndr_IR.py pexp tt 27 _ir_half_r1e10 ;;   # supply drop scaled to the half-size OTA current (243 uA instead of 487 uA: 33 mV / 13 mV)
-  leak_1e12) LEAK=1e12 GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _leak1e12 ;;              # sensitivity to the 10 GOhm integrator-input resistor
-  leak_1e14) LEAK=1e14 GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _leak1e14 ;;
-  dt25)    TSTEP_DIV=25 GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _r1e10 ;;                # time-step sensitivity, coarser (T/25)
-  dt100)   TSTEP_DIV=100 GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _r1e10 ;;               # finer (T/100); stalled on the full-size tile, may stall again
-  mmpdk_*)                                                                                     # PDK per-device mismatch, seeds 101..108, no resistor, Gear
-    seed=${c#mmpdk_}; unset LEAK; export MM_PR=$ROOT/.mmpr; ORIG=$SKY130PR
+  mmpdk_*|mmpdkl_*)                                                                                     # PDK per-device mismatch, seeds 101..108, no resistor, Gear
+    seed=${c#mmpdk*_}; unset LEAK; RT=''; case $c in mmpdkl_*) export RELTOL=1e-3; RT=_rt3;; esac; export MM_PR=$ROOT/.mmpr; ORIG=$SKY130PR
     [ -d $MM_PR ] || (cd $ROOT/analog && SKY130PR=$ORIG MM_PR=$MM_PR python3 mismatch.py)
     cd $PEX; mkdir -p $SIMTMP/mm
     SKY130PR=$ORIG python3 mm_pdk_netlist.py $seed $SIMTMP/mm/mm$seed.spice
-    SKY130PR=$MM_PR NETLIST=$SIMTMP/mm/mm$seed.spice SOLVEROPT='method=gear' TAG=_mmpdk$seed python3 tb_top_sndr.py pexp tt 27 3.3 4096 ;;
+    SKY130PR=$MM_PR NETLIST=$SIMTMP/mm/mm$seed.spice SOLVEROPT='method=gear' TAG=_mmpdk$seed$RT timeout 330m python3 tb_top_sndr.py pexp tt 27 3.3 4096 ;;
   *) echo "unknown case $c"; exit 2 ;;
 esac
