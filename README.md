@@ -157,7 +157,7 @@ Layout: `tools/setup_open_pdks.sh` builds Magic, open_pdks and Netgen; then `mak
 |---|---|
 | Ideal 1st-order model | 55.2 dB (N = 4096) / 57.3 dB (N = 8192) |
 | Transistor level, original switch sizes (baseline) | 45.9 dB |
-| Transistor level, all transmission gates x0.5 | 54.7 dB |
+| Transistor level, all transmission gates x0.5 | 54.7 dB (half-size OTA: 53.47 dB, SFDR 58.2 dB, `dsm1/results/half_ideal_allTGx0p5.json`; single runs differ by several dB) |
 | Transistor level incl. **real comparator and clock generator**, all transmission gates x0.5 | 56.9 dB (SFDR 61.0 dB) |
 | **Extracted layout** (wiring C, no wire R in the headline netlist; see the wire-R rows below), tt/27 C/3.3 V, 0.4 V sine, N = 4096 | 60.2 dB |
 | Extracted layout, tt, junction areas (ad/as/pd/ps) removed (control) | 56.7 dB |

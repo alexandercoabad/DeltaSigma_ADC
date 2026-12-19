@@ -92,6 +92,9 @@ PY
     ;;
   pre_ideal) (cd $ROOT/dsm1/sim && python3 run_sndr.py tt 27 3.3 4096 ../results/half_ideal_allTGx0p5.json M=5 tg_scale=0.5) ;;     # pre-layout, modulator alone, half-size OTA (common/amp_core.py default), ideal clock and comparator
   pre_real)  (cd $ROOT/dsm1/sim && python3 run_sndr.py tt 27 3.3 4096 ../results/half_realclk_realcomp_allTGx0p5.json M=5 real_clk=1 real_comp=1 pts_per_cycle=200 reltol=1e-4 vntol=1e-7 tg_scale=0.5) ;;   # about 35 min
+  pre_real_gear|pre_real_gear_t3|pre_real_gear_rt3)     # pre_real aborted at cycle 1661 of 4354 with the default solver: retry with Gear (t3: trtol=3; rt3: reltol 1e-3)
+    case $c in pre_real_gear) SO='method=gear'; RT=1e-4;; pre_real_gear_t3) SO='method=gear trtol=3'; RT=1e-4;; *) SO='method=gear'; RT=1e-3;; esac
+    (cd $ROOT/dsm1/sim && SOLVEROPT="$SO" python3 run_sndr.py tt 27 3.3 4096 ../results/half_${c}.json M=5 real_clk=1 real_comp=1 pts_per_cycle=200 reltol=$RT vntol=1e-7 tg_scale=0.5) ;;
   mmpdk_*|mmpdkl_*)                                                                                     # PDK per-device mismatch, seeds 101..108, no resistor, Gear
     seed=${c#mmpdk*_}; unset LEAK; RT=''; case $c in mmpdkl_*) export RELTOL=1e-3; RT=_rt3;; esac; export MM_PR=$ROOT/.mmpr; ORIG=$SKY130PR
     [ -d $MM_PR ] || (cd $ROOT/analog && SKY130PR=$ORIG MM_PR=$MM_PR python3 mismatch.py)
