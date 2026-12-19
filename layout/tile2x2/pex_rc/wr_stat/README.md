@@ -1,5 +1,7 @@
 # Wire-resistance effect on the tile SNDR, paired statistic (1-2 Dec)
 
+> **The table below is the FULL-SIZE tile.** Half-size tile (19 Dec 2026, `../results/wr_rcs_bin*.json` and `wr_rcs0_bin*.json`): bins 5, 6, 7, 8, 9, 10, 11, 13: rcs 48.10, 51.35, 51.41, 53.56, 68.22, 59.44, 61.89, 62.15; rcs0 45.68, 49.00, 49.66, 50.65, 63.10, 53.70, 61.15, 65.62; difference +2.42, +2.35, +1.75, +2.91, +5.12, +5.74, +0.74, -3.47; mean +2.19 dB, SD 2.83, SE 1.00, p = 0.064, 95 % interval -0.17 to +4.56 dB, positive in 7 of 8.
+
 Tile modulator, TT, 10 GOhm out-g leak, method=gear, N = 4096, A = 0.4 V. For each of 8 coherent tones (FFT bins 5, 6, 7, 8, 9, 10, 11, 13) the same bench ran on `rcs` (Magic extresist, 604 resistors) and on `rcs0` (the same resistors set to 1 mOhm). `python3 pairs.py results` prints the table.
 
 | bin | rcs | rcs0 | diff |

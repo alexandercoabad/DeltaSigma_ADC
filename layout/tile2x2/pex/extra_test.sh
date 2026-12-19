@@ -2,6 +2,7 @@
 # One extra half-size-tile test per call, for .github/workflows/extra-tests.yml (about 40-70 min each on a GitHub runner).
 # usage: bash layout/tile2x2/pex/extra_test.sh <case>      cases: sf fs t110 rs1k rs10k pexn_tt pexn_ss pexn_ff  rc_<rcs|rcs0|rcsn>_<bin>
 #        tone_<bin> start_<n> vdd30 vdd36 tm40 t85 amp_2 amp_6 mmpdk_<101..108>
+#        third batch (19 Dec 2026): pexn_t110 vdd30g sstone_<pexp|pexn>_<bin> tile_gl pinres
 # Results land in layout/tile2x2/pex/results/ and layout/tile2x2/pex_rc/results/ (uploaded as an artifact by the workflow).
 set -u
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd); PEX=$ROOT/layout/tile2x2/pex; RC=$ROOT/layout/tile2x2/pex_rc
@@ -102,5 +103,24 @@ PY
     cd $PEX; mkdir -p $SIMTMP/mm
     SKY130PR=$ORIG python3 mm_pdk_netlist.py $seed $SIMTMP/mm/mm$seed.spice
     SKY130PR=$MM_PR NETLIST=$SIMTMP/mm/mm$seed.spice SOLVEROPT='method=gear' TAG=_mmpdk$seed$RT timeout 330m python3 tb_top_sndr.py pexp tt 27 3.3 4096 ;;
+  # ---- third batch: what the full-size tile has and the half-size tile still lacked ----
+  pexn_t110) run_pex tb_top_sndr.py pexn tt 110 _r1e10_110C ;;                                    # 110 C without junction areas (full-size: 46.53 dB, Gear)
+  vdd30g)    GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _r1e10_v30_gear 3.0 ;;                   # 3.0 V at the default reltol 1e-4 (the default solver did not finish; _v30_rt3 used 1e-3)
+  sstone_*)  IFS=_ read -r _ kd bin <<< "$c"                                                       # ss 125 C / 3.0 V at another tone, with (pexp) and without (pexn) junction areas: paired statistic
+             FIN_BIN=$bin run_pex tb_top_sndr.py $kd ss 125 _r1e10_ss_bin$bin ;;
+  tile_gl)                                                                                         # gate-level replay of the half-size tile bitstream through the hardened decimator
+    sudo apt-get install -y iverilog
+    [ -d $ROOT/.sc_hd ] || git clone --depth 1 https://github.com/google/skywater-pdk-libs-sky130_fd_sc_hd $ROOT/.sc_hd
+    SC_HD_CELLS=$ROOT/.sc_hd/cells bash $ROOT/layout/tile2x2/gl/run_gl.sh ;;                       # uses ../pex/results/top_bits_pexp_tt_noleak_gear.txt (half-size, 56.1 dB); writes gl/result.txt and gl_code.txt
+  pinres)                                                                                          # pin-to-terminal and stripe-to-block resistance of the half-size layout (OTA and vcm were redrawn)
+    pip install --break-system-packages klayout scipy numpy || pip install klayout scipy numpy
+    W=$RC/build; mkdir -p $W; cd $W
+    klayout -b -r $PEX/make_tile_mod.py -rd src=$ROOT/gds/tt_um_alexandercoabad_dsm_adc.gds -rd dst=$W/tile_mod.gds
+    cp $RC/rc.tcl .
+    magic -dnull -noconsole -T sky130A -rcfile $PDK_ROOT/sky130A/libs.tech/magic/sky130A.magicrc rc.tcl < /dev/null 2>&1 | tail -5 || true
+    ls tile_flat.res.ext
+    python3 -I $RC/pin_res.py tile_flat.res.ext | tee $RC/results/pinres_half_pins.txt
+    sed 's/487e-6/243e-6/' $RC/supply_ir.py > $RC/supply_ir_half.py                                # OTA current of the half-size OTA (243 uA at TT)
+    python3 -I $RC/supply_ir_half.py | tee $RC/results/pinres_half_supply.txt ;;
   *) echo "unknown case $c"; exit 2 ;;
 esac
