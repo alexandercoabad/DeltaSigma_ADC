@@ -13,7 +13,7 @@ def sndr(bits, f, fin_bin, osr=128, amp_ref=None):
     noise = X[:band+1][mask].sum(); return 10*np.log10(sig/noise), band
 DIV = int(os.environ.get('TSTEP_DIV', '50'))   # time step = T/DIV
 # LEAK=1e10 adds the 10 Gohm out-g resistor of the SMACD testbench.  The tile has none; WITHOUT it ngspice stops at 80.57 us (clock fall of cycle 82): see SNDR_NOTES.md   # time step = T/DIV; the ff corner needs 100 (see AUDIO.md)
-def run(kind='pexp', corner='tt', temp=27, vdd=3.3, N=4096, A=0.4, vref=0.8, f=1.024e6, fin_bin=7, start=int(os.environ.get('START', '64'))):
+def run(kind='pexp', corner='tt', temp=27, vdd=3.3, N=4096, A=float(os.environ.get('AMP', '0.4')), vref=0.8, f=1.024e6, fin_bin=int(os.environ.get('FIN_BIN', '7')), start=int(os.environ.get('START', '64'))):
     T = 1/f; fin = fin_bin*f/N; ncyc = N + start
     inc = os.environ.get('NETLIST') or os.path.join(HERE, {'pexp': 'tile_pex_pruned.spice', 'pexn': 'tile_pexn_pruned.spice'}[kind])   # pexn = the same netlist without ad/as/pd/ps
     b = f".include {inc}\nVdda vdda 0 {vdd}\nVclk clk 0 PULSE(0 {vdd} 0 {T/400:.3g} {T/400:.3g} {T/2 - T/400:.6g} {T:.6g})\n"
