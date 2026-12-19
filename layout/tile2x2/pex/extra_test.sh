@@ -81,6 +81,7 @@ P
   tm40)    run_pex tb_top_sndr.py pexp tt -40 _r1e10_tm40 ;;
   t85)     run_pex tb_top_sndr.py pexp tt 85 _r1e10_t85 ;;
   amp_*)   AMP=0.${c#amp_} run_pex tb_top_sndr.py pexp tt 27 _r1e10_amp${c#amp_} ;;           # amp_2 = 0.2 V, amp_6 = 0.6 V (-12 / -2.5 dBFS)
+  noload)  unset LEAK; GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _noload ;;                   # control for gateload: same runner, Gear, no resistor, no shifters
   gateload)                                                                                    # level shifters on q and clk (5 fF / 30 fF), no resistor, Gear: bits vs the unloaded no-resistor run
     unset LEAK; (cd $PEX && python3 make_gate_loads.py)
     NETLIST=$PEX/gate_loads/tile_pex_with_shifters_half.spice GEARONLY=1 run_pex tb_top_sndr.py pexp tt 27 _loads
