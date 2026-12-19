@@ -19,4 +19,11 @@ ua[0], ua[1] (one transmission-gate terminal each) and ua[6], ua[7] are not outp
 | comp_compact | 85 | 86 | 6 uA | 0.5 + 0.5 mV |
 **No SNDR run includes this**: `make_tile_rc.py` lumps the supplies. It also means the 2.5 mV input offset of the 200-clock paired run (README of this directory) cannot come from supply drop in that netlist; it is a signal-path effect. DC only; the clock generator's pulsed currents are not covered.
 
-**Half-size layout, 20 Dec 2026 (`results/pinres_half_pins.txt`, case `pinres`):** pin to terminals ua[2] 118-219 ohm, ua[3] 18-1062, ua[4] 335-825, ua[5] 63-696 (25 terminals), the same as above within the extraction. The supply-stripe table above is still the full-size 487 uA one: its half-size run failed on a missing module and is not yet repeated.
+**Half-size layout, 20 Dec 2026 (`results/pinres_half_pins.txt`, case `pinres`):** pin to terminals ua[2] 118-219 ohm, ua[3] 18-1062, ua[4] 335-825, ua[5] 63-696 (25 terminals), the same as above within the extraction. Supply stripe to block, half-size layout (`results/pinres_half_supply.txt`, OTA current 243 uA):
+| block | VAPWR | VGND | current | drop (VAPWR + VGND) |
+|---|---|---|---|---|
+| ota_core | 98.5 ohm | 49.6 ohm | 243 uA | 23.9 + 12.1 mV |
+| vcm_replica | 114 | 133 | 61 uA | 7.0 + 8.1 mV |
+| clkgen | 81 | 84 | 51 uA | 4.1 + 4.3 mV |
+| comp_compact | 85 | 92 | 6 uA | 0.5 + 0.6 mV |
+The table above (487 uA, 65 + 26 mV on the OTA) is the full-size one. The half-size SNDR run applied 33 + 13 mV (full-size resistance scaled to 243 uA), a little more than the 24 + 12 mV computed here.

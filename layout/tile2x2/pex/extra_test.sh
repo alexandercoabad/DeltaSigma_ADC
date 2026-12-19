@@ -120,6 +120,7 @@ PY
     magic -dnull -noconsole -T sky130A -rcfile $PDK_ROOT/sky130A/libs.tech/magic/sky130A.magicrc rc.tcl < /dev/null 2>&1 | tail -5 || true
     ls tile_flat.res.ext
     python3 -I $RC/pin_res.py tile_flat.res.ext | tee $RC/results/pinres_half_pins.txt
+    python3 -I $RC/net_res.py | tee $RC/results/net_res_tile_half.txt                                # worst driver-to-load path per net (writes net_res.json here)
     sed 's/487e-6/243e-6/' $RC/supply_ir.py > $RC/supply_ir_half.py                                # OTA current of the half-size OTA (243 uA at TT)
     python3 $RC/supply_ir_half.py | tee $RC/results/pinres_half_supply.txt ;;
   *) echo "unknown case $c"; exit 2 ;;
