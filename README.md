@@ -2,7 +2,8 @@
 
 # Delta-sigma ADC with CIC decimator on Sky130, built with open tools
 
-*No archive DOI yet for this repository. The DOI 10.5281/zenodo.25172428 belongs to the earlier full-size repository (`dsm_adc`).*
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25430670.svg)](https://doi.org/10.5281/zenodo.25430670)  
+*Archive of release v1.0.0. The DOI 10.5281/zenodo.25172428 belongs to the earlier full-size repository (`dsm_adc`).*
 
 Entry to the SMACD 2027 Open-Source Design Challenge. Tiny Tapeout design `tt_um_alexandercoabad_dsm_adc` (2x2 analog tile, 3.3 V, Sky130A).
 
