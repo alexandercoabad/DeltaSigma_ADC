@@ -6,5 +6,4 @@ authors:
     given-names: "Alexander Co"
 repository-code: "https://github.com/alexandercoabad/DeltaSigma_ADC"
 license: Apache-2.0
-doi: 10.5281/zenodo.25430670
 keywords: [delta-sigma, ADC, Sky130, Tiny Tapeout, open-source]
